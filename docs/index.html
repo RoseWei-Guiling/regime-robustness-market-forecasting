@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BTC Volatility Forecast &amp; Model Reliability</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          max-width: 860px; margin: 0 auto; padding: 32px 16px; color: #1f2328; background: #ffffff; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .meta { color: #656d76; font-size: 0.85rem; margin-bottom: 24px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .card { border: 1px solid #d0d7de; border-radius: 10px; padding: 18px 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #656d76; }
+  .card .value { font-size: 1.6rem; font-weight: 600; }
+  .label { display: inline-block; padding: 3px 10px; border-radius: 6px; color: white; font-weight: 600; font-size: 0.85rem; background: #1a7f37; }
+  .disclaimer { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 14px 18px; font-size: 0.88rem; margin: 24px 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eaeef2; }
+  th { background: #f6f8fa; }
+  h2 { font-size: 1.05rem; margin-top: 32px; }
+  canvas { max-height: 220px; }
+  footer { margin-top: 40px; color: #656d76; font-size: 0.8rem; border-top: 1px solid #eaeef2; padding-top: 16px; }
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1a7f37; margin-right: 6px; }
+</style>
+</head>
+<body>
+  <h1>BTC Volatility Forecast &amp; Model Reliability</h1>
+  <p class="meta">Data as of 2026-09-07 13:00:00 &middot; Page generated 2026-09-18 15:34 UTC</p>
+
+  <div class="cards">
+    <div class="card">
+      <h3>BTC Price (live)</h3>
+      <div class="value" id="livePrice">&mdash;</div>
+      <div class="meta"><span class="live-dot" id="liveDot" style="display:none;"></span><span id="liveStatus">connecting&hellip;</span></div>
+    </div>
+    <div class="card">
+      <h3>Next-24h Volatility Forecast</h3>
+      <div class="value">0.0039</div>
+    </div>
+    <div class="card">
+      <h3>Model Reliability</h3>
+      <div class="value"><span class="label">STRONG</span></div>
+    </div>
+  </div>
+
+  <p>Current market conditions statistically resemble the model's training data.</p>
+  <p class="meta">Weighted average drift from training conditions: 0.58 standard deviations</p>
+
+  <div class="disclaimer">
+    <strong>What this is:</strong> a research tool reporting a statistical volatility
+    forecast and how similar current BTC market conditions are to the data the
+    underlying model was trained on. Live price is shown for context only.
+    <strong>What this is not:</strong> a price prediction, trading signal, or
+    investment recommendation. Nothing on this page is advice to buy, sell, or
+    take any market action.
+  </div>
+
+  <h2>Reliability, last 30 days</h2>
+  <canvas id="historyChart"></canvas>
+
+  <h2>Feature drift detail (today)</h2>
+  <table>
+    <tr><th>Feature</th><th>Current</th><th>Training avg</th><th>Std devs from training</th></tr>
+    <tr><td>realized_vol_6h</td><td>0.0020</td><td>0.0041</td><td>-0.69</td></tr><tr><td>realized_vol_24h</td><td>0.0021</td><td>0.0045</td><td>-0.97</td></tr><tr><td>realized_vol_168h</td><td>0.0037</td><td>0.0048</td><td>-0.69</td></tr><tr><td>dow_cos</td><td>1.0000</td><td>0.0003</td><td>+1.41</td></tr><tr><td>rsi_14h</td><td>25.0179</td><td>51.1906</td><td>-1.61</td></tr><tr><td>hour_cos</td><td>-0.9659</td><td>0.0000</td><td>-1.37</td></tr><tr><td>hour_sin</td><td>-0.2588</td><td>0.0000</td><td>-0.37</td></tr><tr><td>momentum_24h</td><td>-0.0060</td><td>0.0020</td><td>-0.33</td></tr><tr><td>momentum_168h</td><td>0.0189</td><td>0.0146</td><td>+0.07</td></tr><tr><td>volume_zscore_168h</td><td>-0.0854</td><td>-0.0015</td><td>-0.08</td></tr><tr><td>momentum_6h</td><td>-0.0006</td><td>0.0005</td><td>-0.09</td></tr><tr><td>dow_sin</td><td>0.0000</td><td>0.0011</td><td>-0.00</td></tr>
+  </table>
+
+  <footer>
+    Methodology and full analysis: source repository on GitHub. This page is
+    generated automatically from a fixed model and training reference; it does
+    not adapt its message based on how the forecast turns out. Live price feed
+    via Binance public WebSocket API, connected directly from your browser.
+  </footer>
+
+  <script>
+    new Chart(document.getElementById('historyChart'), {
+      type: 'line',
+      data: {
+        labels: ["2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-23", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07"],
+        datasets: [{
+          label: 'Drift from training (std devs)',
+          data: [1.044, 0.69, 0.97, 0.967, 0.858, 0.929, 0.999, 1.106, 0.772, 0.863, 0.921, 0.946, 1.037, 1.131, 0.683, 0.497, 0.725, 0.818, 0.587, 0.668, 0.679, 0.889, 0.329, 0.697, 0.787, 0.555, 0.626, 0.863, 0.864, 0.517],
+          borderColor: '#0969da',
+          backgroundColor: 'rgba(9,105,218,0.08)',
+          fill: true,
+          tension: 0.25,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    // Live BTC price via Binance's public WebSocket -- connects directly
+    // from the browser, no backend required. Updates on every trade tick.
+    (function() {
+      const priceEl = document.getElementById('livePrice');
+      const statusEl = document.getElementById('liveStatus');
+      const dotEl = document.getElementById('liveDot');
+      let lastPrice = null;
+
+      function connect() {
+        const ws = new WebSocket('wss://stream.binance.com:9443/ws/btcusdt@trade');
+
+        ws.onopen = () => {
+          statusEl.textContent = 'live';
+          dotEl.style.display = 'inline-block';
+        };
+
+        ws.onmessage = (event) => {
+          const data = JSON.parse(event.data);
+          const price = parseFloat(data.p);
+          priceEl.textContent = '$' + price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+          if (lastPrice !== null) {
+            priceEl.style.color = price >= lastPrice ? '#1a7f37' : '#cf222e';
+          }
+          lastPrice = price;
+        };
+
+        ws.onerror = () => {
+          statusEl.textContent = 'connection error';
+          dotEl.style.display = 'none';
+        };
+
+        ws.onclose = () => {
+          statusEl.textContent = 'reconnecting…';
+          dotEl.style.display = 'none';
+          setTimeout(connect, 3000);
+        };
+      }
+
+      connect();
+    })();
+  </script>
+</body>
+</html>
