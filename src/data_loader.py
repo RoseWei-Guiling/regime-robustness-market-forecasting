@@ -1,7 +1,7 @@
 """
 Fetch and cache OHLCV klines from Binance's public data archive
 (https://data.binance.vision) for historical backfill, and from Binance's
-live REST API (https://api.binance.com) for recent/current data not yet
+live REST API (https://data-api.binance.vision) for recent/current data not yet
 available in the monthly archive.
 
 Downloads monthly kline zip files (or live API pages), extracts, MERGES
@@ -27,7 +27,9 @@ import pandas as pd
 import requests
 
 BASE_URL = "https://data.binance.vision/data/spot/monthly/klines"
-LIVE_API_URL = "https://api.binance.com/api/v3/klines"
+# Market-data-only host: same klines as api.binance.com, which refuses some
+# regions (including US-hosted CI runners).
+LIVE_API_URL = "https://data-api.binance.vision/api/v3/klines"
 
 KLINE_COLUMNS = [
     "open_time", "open", "high", "low", "close", "volume",
@@ -58,9 +60,10 @@ def download_month(symbol: str, interval: str, year_month: str, raw_dir: Path):
     url = f"{BASE_URL}/{symbol}/{interval}/{filename}"
 
     resp = requests.get(url, timeout=30)
-    if resp.status_code != 200:
-        print(f"  [skip] {year_month}: not available (status {resp.status_code})")
+    if resp.status_code == 404:
+        print(f"  [skip] {year_month}: not available (status 404)")
         return None
+    resp.raise_for_status()  # any other failure would leave a silent gap
 
     raw_dir.mkdir(parents=True, exist_ok=True)
     (raw_dir / filename).write_bytes(resp.content)
@@ -108,7 +111,12 @@ def fetch_recent_klines(symbol: str, interval: str, start_time_ms: int) -> pd.Da
         return pd.DataFrame(columns=KLINE_COLUMNS)
 
     df = pd.DataFrame(all_rows, columns=KLINE_COLUMNS)
-    return df
+    return drop_unclosed(df, int(time.time() * 1000))
+
+
+def drop_unclosed(df: pd.DataFrame, now_ms: int) -> pd.DataFrame:
+    """Drop the in-progress candle, whose values are still changing."""
+    return df[df["close_time"] < now_ms].reset_index(drop=True)
 
 
 def merge_and_save(new_df: pd.DataFrame, out_file: Path) -> pd.DataFrame:
@@ -124,7 +132,10 @@ def merge_and_save(new_df: pd.DataFrame, out_file: Path) -> pd.DataFrame:
     else:
         combined = new_df
 
-    combined = combined.sort_values("open_time").drop_duplicates(subset="open_time").reset_index(drop=True)
+    # Stable sort + keep="last": newly downloaded rows replace saved ones.
+    combined = (combined.sort_values("open_time", kind="stable")
+                .drop_duplicates(subset="open_time", keep="last")
+                .reset_index(drop=True))
     out_file.parent.mkdir(parents=True, exist_ok=True)
     combined.to_csv(out_file, index=False)
     print(f"Saved {len(combined)} total rows to {out_file} "
@@ -158,7 +169,8 @@ def refresh_live(symbol: str, interval: str, processed_dir: str = "data/processe
     if out_file.exists():
         existing = pd.read_csv(out_file, parse_dates=["open_time"])
         last_time = existing["open_time"].max()
-        start_ms = int((last_time.timestamp() + 1) * 1000)
+        # Re-fetch the last saved candle too, in case it was saved unfinished.
+        start_ms = int(last_time.timestamp() * 1000)
         print(f"Existing data ends at {last_time}. Fetching live data since then...")
     else:
         raise FileNotFoundError(

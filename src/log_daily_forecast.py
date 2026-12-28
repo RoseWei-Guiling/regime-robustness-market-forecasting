@@ -36,9 +36,10 @@ def load_log() -> pd.DataFrame:
 
 
 def main():
-    df = build_full_dataset("BTCUSDT")
+    df = build_full_dataset("BTCUSDT", include_unlabeled=True)
     feature_cols = get_feature_columns()
-    train_df, val_df, test_df = walk_forward_split(df, train_frac=0.7, val_frac=0.15)
+    labeled_df = df.dropna(subset=["target_next_vol_24h"]).reset_index(drop=True)
+    train_df, val_df, test_df = walk_forward_split(labeled_df, train_frac=0.7, val_frac=0.15)
 
     xgb = fit_xgboost_baseline(train_df[feature_cols], train_df["target_next_vol_24h"])
     importances = pd.Series(xgb.feature_importances_, index=feature_cols)
