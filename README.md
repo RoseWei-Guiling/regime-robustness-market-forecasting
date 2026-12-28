@@ -27,8 +27,15 @@ XGBoost/Ridge).
 - Source: [Binance public data archive](https://data.binance.vision)
 - Symbols: BTCUSDT, ETHUSDT (spot)
 - Interval: 1h klines
-- Period: Jan 2023 – Aug 2026
+- Period: Jan 2023 – Aug 2026 for the results below; the live dashboard uses
+  data through the latest closed hourly candle
 - Not committed to this repo — regenerate via `src/data_loader.py` (see below).
+- Credit: Binance Vision, licensed under
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+  (non-commercial) and the
+  [Binance Vision Dataset Terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md).
+  Features, charts and forecasts here are derived from that data. Not endorsed
+  by Binance.
 
 ## Features
 
@@ -84,6 +91,15 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+## Daily updates
+
+`.github/workflows/daily.yml` runs every day at 01:17 UTC (GitHub may start it
+late). It rebuilds the BTCUSDT data, appends to `data/forecast_log.csv`, and
+regenerates the [dashboard](https://rosewei-guiling.github.io/regime-robustness-market-forecasting/).
+Forecasts use the latest closed hourly candle. The first log entry (2026-09-07)
+predates this and was made from data about 24 hours old, so it is not a true
+live forecast.
 
 ## Results
 

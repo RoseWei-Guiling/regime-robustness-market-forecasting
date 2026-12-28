@@ -27,7 +27,11 @@ from src.validation import walk_forward_split
 HAR_FEATURES = ["log_realized_vol_6h", "log_realized_vol_24h", "log_realized_vol_168h"]
 
 
-def build_full_dataset(symbol: str = "BTCUSDT") -> pd.DataFrame:
+def build_full_dataset(symbol: str = "BTCUSDT", include_unlabeled: bool = False) -> pd.DataFrame:
+    """
+    include_unlabeled=True keeps the latest 24 rows, whose next-24h outcome is
+    not known yet. Live forecasts need them; training must exclude them.
+    """
     df = pd.read_csv(f"data/processed/{symbol}_1h.csv", parse_dates=["open_time"])
     df = add_features(df)
     for w in [6, 24, 168]:
@@ -35,7 +39,7 @@ def build_full_dataset(symbol: str = "BTCUSDT") -> pd.DataFrame:
     df["target_next_vol_24h"] = np.log(df["realized_vol_24h"].shift(-24))
 
     feature_cols = get_feature_columns()
-    required_cols = feature_cols + ["target_next_vol_24h"]
+    required_cols = feature_cols if include_unlabeled else feature_cols + ["target_next_vol_24h"]
     df = df.dropna(subset=required_cols).reset_index(drop=True)
     return df
 

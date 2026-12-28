@@ -124,9 +124,12 @@ def render_html(result: dict, current_row, forecast_vol: float, history: list, g
 
   <footer>
     Methodology and full analysis: source repository on GitHub. This page is
-    generated automatically from a fixed model and training reference; it does
+    regenerated daily, refitting the same model setup on updated data; it does
     not adapt its message based on how the forecast turns out. Live price feed
     via Binance public WebSocket API, connected directly from your browser.
+    Historical data: <a href="https://data.binance.vision">Binance Vision</a>,
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>,
+    modified (derived features and forecasts). Not endorsed by Binance.
   </footer>
 
   <script>
@@ -197,9 +200,10 @@ def render_html(result: dict, current_row, forecast_vol: float, history: list, g
 
 
 def main():
-    df = build_full_dataset("BTCUSDT")
+    df = build_full_dataset("BTCUSDT", include_unlabeled=True)
     feature_cols = get_feature_columns()
-    train_df, val_df, test_df = walk_forward_split(df, train_frac=0.7, val_frac=0.15)
+    labeled_df = df.dropna(subset=["target_next_vol_24h"]).reset_index(drop=True)
+    train_df, val_df, test_df = walk_forward_split(labeled_df, train_frac=0.7, val_frac=0.15)
 
     xgb = fit_xgboost_baseline(train_df[feature_cols], train_df["target_next_vol_24h"])
     importances = pd.Series(xgb.feature_importances_, index=feature_cols)
