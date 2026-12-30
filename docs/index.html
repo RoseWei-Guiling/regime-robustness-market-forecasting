@@ -132,7 +132,7 @@
     <h1>Volatility, and how much to trust the forecast</h1>
     <p class="dek">A live statistical read on Bitcoin's near-term volatility, paired with an honest indicator of whether current market conditions still resemble the ones the model was built on.</p>
     <div class="byline">
-      <span>Data to 29 Dec 2026, 07:00 &middot; updated 2026-12-29 08:24 UTC</span>
+      <span>Data to 30 Dec 2026, 06:00 &middot; updated 2026-12-30 07:59 UTC</span>
       <span>Research note, not investment advice</span>
     </div>
   </header>
@@ -140,7 +140,7 @@
   <div class="standfirst">
     <span class="drop">The headline number</span>
     Bitcoin's hourly realised volatility over the next 24 hours is forecast at
-    <strong>0.0050</strong>, produced by a gradient-boosted model trained on three years
+    <strong>0.0044</strong>, produced by a gradient-boosted model trained on three years
     of hourly market data. The model's reliability, judged only by how closely
     today's market resembles its training conditions, is rated
     <span class="reliability-pill">STRONG</span>.
@@ -154,12 +154,12 @@
     </div>
     <div class="stat">
       <div class="stat-label">24h volatility forecast</div>
-      <div class="stat-value accent">0.0050</div>
+      <div class="stat-value accent">0.0044</div>
       <div class="stat-sub">hourly volatility over the next 24h, model output</div>
     </div>
     <div class="stat">
       <div class="stat-label">Model reliability</div>
-      <div class="stat-value">0.63<span style="font-size:1rem;color:var(--grey);"> &sigma;</span></div>
+      <div class="stat-value">0.76<span style="font-size:1rem;color:var(--grey);"> &sigma;</span></div>
       <div class="stat-sub">weighted drift from training conditions</div>
     </div>
   </div>
@@ -185,7 +185,7 @@
   <p class="section-note">Each feature's current value against its training-period average, in standard deviations. Rows are sorted by contribution to today's reliability score, which also weighs how much the model relies on each feature.</p>
   <table>
     <tr><th>Feature</th><th class="num">Current</th><th class="num">Training avg.</th><th class="num">Std devs from avg.</th></tr>
-    <tr><td>dow sin</td><td class='num'>0.7818</td><td class='num'>-0.0001</td><td class='num' style="color:#1a1a1a">+1.11</td></tr><tr><td>realized vol 168h</td><td class='num'>0.0058</td><td class='num'>0.0047</td><td class='num' style="color:#1a1a1a">+0.64</td></tr><tr><td>hour sin</td><td class='num'>0.9659</td><td class='num'>0.0001</td><td class='num' style="color:#1a1a1a">+1.37</td></tr><tr><td>dow cos</td><td class='num'>0.6235</td><td class='num'>0.0002</td><td class='num' style="color:#1a1a1a">+0.88</td></tr><tr><td>realized vol 6h</td><td class='num'>0.0047</td><td class='num'>0.0040</td><td class='num' style="color:#1a1a1a">+0.21</td></tr><tr><td>realized vol 24h</td><td class='num'>0.0035</td><td class='num'>0.0044</td><td class='num' style="color:#1a1a1a">-0.39</td></tr><tr><td>momentum 168h</td><td class='num'>0.0761</td><td class='num'>0.0130</td><td class='num' style="color:#1a1a1a">+0.97</td></tr><tr><td>momentum 24h</td><td class='num'>0.0105</td><td class='num'>0.0018</td><td class='num' style="color:#1a1a1a">+0.36</td></tr><tr><td>momentum 6h</td><td class='num'>-0.0093</td><td class='num'>0.0005</td><td class='num' style="color:#1a1a1a">-0.81</td></tr><tr><td>hour cos</td><td class='num'>-0.2588</td><td class='num'>0.0002</td><td class='num' style="color:#1a1a1a">-0.37</td></tr><tr><td>rsi 14h</td><td class='num'>47.5381</td><td class='num'>51.1294</td><td class='num' style="color:#1a1a1a">-0.22</td></tr><tr><td>volume zscore 168h</td><td class='num'>-0.1450</td><td class='num'>-0.0009</td><td class='num' style="color:#1a1a1a">-0.14</td></tr>
+    <tr><td>dow sin</td><td class='num'>0.9749</td><td class='num'>-0.0007</td><td class='num' style="color:#1a1a1a">+1.38</td></tr><tr><td>realized vol 6h</td><td class='num'>0.0074</td><td class='num'>0.0040</td><td class='num' style="color:#1a1a1a">+1.13</td></tr><tr><td>hour sin</td><td class='num'>1.0000</td><td class='num'>0.0000</td><td class='num' style="color:#1a1a1a">+1.41</td></tr><tr><td>realized vol 168h</td><td class='num'>0.0044</td><td class='num'>0.0047</td><td class='num' style="color:#1a1a1a">-0.21</td></tr><tr><td>dow cos</td><td class='num'>-0.2225</td><td class='num'>0.0006</td><td class='num' style="color:#1a1a1a">-0.32</td></tr><tr><td>realized vol 24h</td><td class='num'>0.0046</td><td class='num'>0.0044</td><td class='num' style="color:#1a1a1a">+0.11</td></tr><tr><td>momentum 6h</td><td class='num'>0.0096</td><td class='num'>0.0005</td><td class='num' style="color:#1a1a1a">+0.76</td></tr><tr><td>momentum 24h</td><td class='num'>-0.0059</td><td class='num'>0.0018</td><td class='num' style="color:#1a1a1a">-0.32</td></tr><tr><td>rsi 14h</td><td class='num'>61.1654</td><td class='num'>51.1375</td><td class='num' style="color:#1a1a1a">+0.62</td></tr><tr><td>momentum 168h</td><td class='num'>0.0288</td><td class='num'>0.0130</td><td class='num' style="color:#1a1a1a">+0.24</td></tr><tr><td>volume zscore 168h</td><td class='num'>0.0070</td><td class='num'>-0.0012</td><td class='num' style="color:#1a1a1a">+0.01</td></tr><tr><td>hour cos</td><td class='num'>0.0000</td><td class='num'>-0.0000</td><td class='num' style="color:#1a1a1a">+0.00</td></tr>
   </table>
 
   <footer>
@@ -205,10 +205,10 @@
     new Chart(ctx, {
       type: 'line',
       data: {
-        labels: ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29"],
+        labels: ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30"],
         datasets: [{
           label: 'Drift from training (σ)',
-          data: [0.533, 0.735, 0.577, 1.723, 1.94, 2.251, 2.105, 1.672, 1.551, 1.974, 1.45, 1.403, 1.247, 0.907, 0.684, 1.456, 0.982, 0.765, 1.011, 0.864, 0.783, 0.624, 1.194, 1.196, 0.664, 0.733, 0.81, 0.739, 0.482, 0.631],
+          data: [0.767, 0.616, 1.71, 1.722, 2.526, 2.163, 1.568, 1.542, 1.827, 1.786, 1.266, 1.217, 0.932, 0.805, 1.221, 1.002, 1.008, 0.998, 1.12, 0.785, 0.618, 1.169, 1.263, 0.655, 0.693, 0.771, 0.824, 0.428, 0.683, 0.759],
           borderColor: "#E3120B",
           backgroundColor: "rgba(227,18,11,0.06)",
           borderWidth: 2,
