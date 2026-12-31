@@ -97,7 +97,9 @@ pip install -r requirements.txt
 `.github/workflows/daily.yml` runs every day at 01:17 UTC (GitHub may start it
 late). It rebuilds the BTCUSDT data, appends to `data/forecast_log.csv`, and
 regenerates the [dashboard](https://rosewei-guiling.github.io/regime-robustness-market-forecasting/).
-Forecasts use the latest closed hourly candle. The first log entry (2026-09-07)
+Forecasts use the latest closed hourly candle. The log also records a naive
+baseline (the volatility of the previous 24 hours) and its error, to show
+whether the model adds anything. The first log entry (2026-09-07)
 predates this and was made from data about 24 hours old, so it is not a true
 live forecast.
 

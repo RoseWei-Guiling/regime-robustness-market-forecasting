@@ -3,7 +3,9 @@ Phase 1: daily forecast logging.
 
 Appends ONE row per day to a running log: the forecast made that day, the
 trust-score reading, and (once 24h have passed) the realized outcome for
-that day's forecast. This is the actual "day 1" of a live track record --
+that day's forecast. Each row also records a naive baseline -- "the next 24h
+will be as volatile as the last 24h" -- so the model can be judged against
+it. This is the actual "day 1" of a live track record --
 everything else (scheduling, dashboard) depends on this file existing and
 growing daily.
 
@@ -26,13 +28,36 @@ LOG_PATH = Path("data/forecast_log.csv")
 LOG_COLUMNS = [
     "date", "forecast_made_at", "forecast_vol_24h", "trust_label",
     "trust_weighted_abs_z", "actual_vol_24h", "abs_error",
+    "baseline_vol_24h", "baseline_abs_error",
 ]
 
 
 def load_log() -> pd.DataFrame:
     if LOG_PATH.exists():
-        return pd.read_csv(LOG_PATH, parse_dates=["date", "forecast_made_at"])
+        log = pd.read_csv(LOG_PATH, parse_dates=["date", "forecast_made_at"])
+        return log.reindex(columns=LOG_COLUMNS)  # adds columns older logs lack
     return pd.DataFrame(columns=LOG_COLUMNS)
+
+
+def fill_baseline(log: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Fill missing baseline values. The baseline is the realized vol of the 24h
+    up to the forecast candle, so filling it in later uses no future data.
+    """
+    log = log.copy()
+    past_vol = log["forecast_made_at"].map(df.set_index("open_time")["realized_vol_24h"])
+    log["baseline_vol_24h"] = log["baseline_vol_24h"].astype(float).fillna(past_vol)
+    error = (log["actual_vol_24h"].astype(float) - log["baseline_vol_24h"]).abs()
+    log["baseline_abs_error"] = log["baseline_abs_error"].astype(float).fillna(error)
+    return log
+
+
+def print_scores(log: pd.DataFrame) -> None:
+    scored = log.dropna(subset=["abs_error", "baseline_abs_error"])
+    if not scored.empty:
+        print(f"Mean abs error over {len(scored)} scored forecasts: "
+              f"model={scored['abs_error'].mean():.5f}, "
+              f"baseline={scored['baseline_abs_error'].mean():.5f}")
 
 
 def main():
@@ -77,11 +102,14 @@ def main():
             "trust_weighted_abs_z": result["weighted_abs_z"],
             "actual_vol_24h": np.nan,
             "abs_error": np.nan,
+            "baseline_vol_24h": current_row["realized_vol_24h"],
+            "baseline_abs_error": np.nan,
         }
         log = pd.concat([log, pd.DataFrame([new_row])], ignore_index=True)
         print(f"Logged new forecast for {today_str}: vol={forecast_vol:.4f}, trust={result['label']}")
 
-    log = log.sort_values("date").reset_index(drop=True)
+    log = fill_baseline(log, df).sort_values("date").reset_index(drop=True)
+    print_scores(log)
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     log.to_csv(LOG_PATH, index=False)
     print(f"Log now has {len(log)} rows, saved to {LOG_PATH}")
